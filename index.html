@@ -1,148 +1,443 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>MARL0 – Intelligent Scheduling</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description"
-        content="MARL0 brings intelligent scheduling to complex, real-world operations." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARL0 Technologies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="MARL0 is a scheduling engine for job shops and fabrication shops that re-plans every time an order arrives or a machine goes down.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%232f5fd0%27/%3E%3C/svg%3E">
+<!--
+  Public marketing page for MARL0 Technologies. Self-contained: no build step,
+  no outside scripts or fonts, so it can be hosted anywhere as one file. The
+  platform service also serves it at /about.
+
+  Every claim on this page comes from docs/marketing/WEBSITE_ACHIEVEMENTS.md,
+  which traces to docs/product/STUDY_ENGINE_DECISION.md,
+  docs/product/STUDY_NETWORK_VS_SEARCH.md and docs/research/SCALING_STUDY.md.
+  Change wording freely; change numbers only when those studies change, and keep
+  the "practice shop, simulation" labels next to them.
+
+  Logo: media/marlo-logo.png (the company wordmark, white made transparent).
+  Colors and font are still placeholders: colors are the tokens in :root below.
+  Published at https://smhajimirzaei.github.io/marlo-site/ (repo
+  smhajimirzaei/marlo-site): copy index.html and media/ there to update it.
+-->
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2330; --muted: #5d6879; --line: #e2e6ec; --line-strong: #cdd3dc;
+  --accent: #2f5fd0; --accent-ink: #ffffff; --accent-soft: #e8eefc; --ok: #1f8a4c; --ok-soft: #e4f4ea;
+  --bad: #c0362c; --bad-soft: #fbe6e4; --warn: #b26b00; --warn-soft: #fdf1dc;
+  --hero: #101827; --hero-ink: #eef2f8; --hero-muted: #a9b4c6; --hero-line: #26324a;
+  --radius: 10px; --wrap: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --panel: #1a2029; --ink: #e5e9f0; --muted: #9aa4b4; --line: #2a323e; --line-strong: #3a4452;
+    --accent: #7ea2ff; --accent-ink: #0d1424; --accent-soft: #24304a; --ok: #5cc98a; --ok-soft: #1c3427;
+    --bad: #f07a70; --bad-soft: #3d2220; --warn: #f0b250; --warn-soft: #3a2f1a;
+    --hero: #0b0f16; --hero-line: #222c3e;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e9f0; --muted: #9aa4b4; --line: #2a323e; --line-strong: #3a4452;
+  --accent: #7ea2ff; --accent-ink: #0d1424; --accent-soft: #24304a; --ok: #5cc98a; --ok-soft: #1c3427;
+  --bad: #f07a70; --bad-soft: #3d2220; --warn: #f0b250; --warn-soft: #3a2f1a;
+  --hero: #0b0f16; --hero-line: #222c3e;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; letter-spacing: -.01em; }
+h2 { font-size: clamp(26px, 3.4vw, 34px); }
+h3 { font-size: 18px; }
+p { margin: 0 0 1em; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 720px) { .wrap { padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); } }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 720px; }
+.muted { color: var(--muted); }
+section { padding: 72px 0; }
+section + section { border-top: 1px solid var(--line); }
+
+/* nav */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--hero); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--hero) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--hero-line); }
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--hero-ink); text-decoration: none; font-weight: 650; white-space: nowrap; }
+.logo { display: block; height: 22px; width: auto; }
+.brand-sub { color: var(--hero-muted); font-weight: 500; font-size: 15px; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; }
+.nav-links a { color: var(--hero-muted); text-decoration: none; font-size: 15px; }
+.nav-links a:hover { color: var(--hero-ink); }
+@media (max-width: 860px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+.narrow-only { display: none; }
+@media (max-width: 480px) { .wide-only { display: none; } .narrow-only { display: inline; } .nav .wrap { gap: 12px; } }
+.btn { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; white-space: nowrap; }
+.btn.primary { background: #2f5fd0; color: #fff; }
+.btn.primary:hover { background: #2650b6; }
+.btn.ghost { color: var(--hero-ink); border-color: var(--hero-line); }
+.btn.ghost:hover { border-color: var(--hero-muted); }
+.btn.small { padding: 7px 14px; font-size: 14px; }
+
+/* hero */
+.hero { background: var(--hero); color: var(--hero-ink); padding: 80px 0 72px; border: 0; }
+.hero .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .hero .grid { grid-template-columns: 1fr; } }
+.hero h1 { font-size: clamp(34px, 5vw, 54px); letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: #7ea2ff; white-space: nowrap; }
+.hero p { color: var(--hero-muted); font-size: 18px; max-width: 560px; }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.viz { background: #0d1422; border: 1px solid var(--hero-line); border-radius: 14px; padding: 18px 18px 12px; }
+.viz svg { width: 100%; height: auto; display: block; }
+.viz .cap { font-size: 12px; color: var(--hero-muted); margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { display: inline-block; width: 14px; height: 9px; border-radius: 2px; }
+
+/* stats */
+.stats { padding: 0; border: 0; }
+.stats .row { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-top: -36px; position: relative; box-shadow: 0 10px 30px rgba(16, 24, 39, .08); }
+@media (max-width: 860px) { .stats .row { grid-template-columns: 1fr 1fr; } }
+.stat { padding: 22px 22px 20px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+@media (max-width: 860px) { .stat:nth-child(2) { border-right: 0; } .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.stat .v { font-size: 32px; font-weight: 700; letter-spacing: -.02em; color: var(--accent); }
+.stat .k { font-size: 14.5px; line-height: 1.4; margin-top: 2px; }
+.stat .src { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* demo video */
+#demo { padding-top: 80px; }
+.video { margin-top: 24px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #060a14; aspect-ratio: 16 / 9; }
+.video video { width: 100%; height: 100%; display: block; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.card p { color: var(--muted); margin: 0; font-size: 15px; }
+.icon { width: 38px; height: 38px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 14px; }
+.icon svg { width: 20px; height: 20px; }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+@media (max-width: 760px) { .roles { grid-template-columns: 1fr; } }
+.role { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+.role b { display: block; margin-bottom: 4px; }
+.role span { color: var(--muted); font-size: 15px; }
+
+/* results */
+.split { display: grid; grid-template-columns: 1fr 1.35fr; gap: 40px; margin-top: 32px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+.split > *, .hero .grid > *, .big > * { min-width: 0; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { position: relative; padding-left: 30px; margin-bottom: 14px; }
+.checks li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok-soft);
+  box-shadow: inset 0 0 0 1.5px var(--ok); }
+.checks li::after { content: ""; position: absolute; left: 6px; top: 8px; width: 5px; height: 9px; border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.note { background: var(--warn-soft); border-radius: var(--radius); padding: 14px 16px; font-size: 15px; margin-top: 8px; }
+.table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 520px; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td .sub { display: block; color: var(--muted); font-size: 13px; }
+.gain { font-weight: 700; color: var(--ok); white-space: nowrap; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin-bottom: 10px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+@media (max-width: 900px) { .facts { grid-template-columns: 1fr; } }
+
+.sub-h { margin-top: 48px; }
+.small-notes { font-size: 14.5px; padding-left: 20px; margin: 16px 0 0; max-width: 860px; }
+.small-notes li { margin-bottom: 6px; }
+
+/* large plants */
+.big { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+@media (max-width: 860px) { .big { grid-template-columns: 1fr; } }
+.bignum { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+.bignum .n { font-size: clamp(40px, 6vw, 60px); font-weight: 750; letter-spacing: -.03em; line-height: 1; color: var(--accent); }
+.bignum .l { margin-top: 8px; }
+.bignum hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+
+/* steps */
+.steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+.steps.how { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1000px) { .steps.how { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .steps.how { grid-template-columns: 1fr; } }
+.steps .card { position: relative; padding-top: 58px; }
+.steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: 20px; left: 22px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+
+/* pilot */
+.pilot { background: var(--hero); color: var(--hero-ink); border: 0; }
+.pilot .box { display: flex; gap: 32px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pilot p { color: var(--hero-muted); max-width: 640px; font-size: 17px; margin: 0; }
+footer { padding: 36px 0 48px; font-size: 13.5px; color: var(--muted); }
+footer .fine { max-width: 820px; font-style: italic; }
+footer .bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+</style>
 </head>
 <body>
 
-<nav class="navbar">
-  <div class="nav-inner">
-    <div class="nav-logo">
-      <img src="assets/marlo-logo.png" alt="MARLO logo" />
-      <span class="nav-logo-text">Intelligent Scheduling</span>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img class="logo" src="media/marlo-logo.png" alt="MARL0" width="148" height="22"><span class="brand-sub wide-only">Technologies</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#demo">Demo</a><a href="#product">Product</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#large-plants">Large plants</a><a href="#start">Getting started</a>
+    </nav>
+    <a class="btn primary small" href="#pilot"><span class="wide-only">Become a pilot</span><span class="narrow-only">Pilot</span> partner</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow" style="color:#7ea2ff">Production scheduling for job shops and fabrication shops</div>
+      <h1>Scheduling that <em>re-plans</em> when the shop changes.</h1>
+      <p>Orders arrive, machines break down, due dates move. A schedule made on Monday morning is out of date by Monday afternoon. MARL0 is a scheduling engine built for that reality: every time something changes, it builds a new plan from what the shop actually knows at that moment.</p>
+      <div class="cta">
+        <a class="btn primary" href="#pilot">Talk to us about a pilot</a>
+        <a class="btn ghost" href="#demo">Watch the demo (2.5 min)</a>
+      </div>
     </div>
-    <div class="nav-links">
-      <a href="index.html" class="active">Home</a>
-      <a href="about.html">About</a>
-      <a href="product.html">Product</a>
-      <a href="industries.html">Industries</a>
-      <a href="contact.html">Contact</a>
+
+    <figure class="viz" style="margin:0" aria-label="Illustration: a machine breaks down and MARL0 moves the affected work to other machines">
+      <svg viewBox="0 0 520 250" role="img">
+        <title>A machine breaks down; the plan is rebuilt around it</title>
+        <g font-size="11" fill="#a9b4c6" font-family="system-ui, sans-serif">
+          <text x="0" y="46">Cell A</text><text x="0" y="96">Cell B</text><text x="0" y="146">Cell C</text><text x="0" y="196">Cell D</text>
+        </g>
+        <g stroke="#26324a">
+          <line x1="56" y1="20" x2="56" y2="220"/><line x1="56" y1="220" x2="520" y2="220"/>
+          <line x1="56" y1="66" x2="520" y2="66" stroke-dasharray="2 4"/><line x1="56" y1="116" x2="520" y2="116" stroke-dasharray="2 4"/>
+          <line x1="56" y1="166" x2="520" y2="166" stroke-dasharray="2 4"/>
+        </g>
+        <!-- done work -->
+        <g fill="#3b4d72">
+          <rect x="60" y="30" width="70" height="26" rx="4"/><rect x="60" y="80" width="96" height="26" rx="4"/>
+          <rect x="60" y="130" width="60" height="26" rx="4"/><rect x="60" y="180" width="84" height="26" rx="4"/>
+        </g>
+        <!-- breakdown on Cell C -->
+        <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#f07a70" stroke-width="2.4"/></pattern></defs>
+        <rect x="190" y="128" width="190" height="30" rx="4" fill="url(#hatch)" stroke="#f07a70" stroke-opacity=".8"/>
+        <text x="285" y="124" text-anchor="middle" font-size="11" fill="#f07a70" font-family="system-ui, sans-serif">machine down</text>
+        <!-- old plan on Cell C (ghost) -->
+        <rect x="190" y="130" width="80" height="26" rx="4" fill="none" stroke="#7ea2ff" stroke-dasharray="4 3" stroke-opacity=".7"/>
+        <rect x="276" y="130" width="70" height="26" rx="4" fill="none" stroke="#7ea2ff" stroke-dasharray="4 3" stroke-opacity=".7"/>
+        <!-- new plan -->
+        <g fill="#2f5fd0">
+          <rect x="134" y="30" width="74" height="26" rx="4"/><rect x="290" y="30" width="96" height="26" rx="4"/>
+          <rect x="160" y="80" width="80" height="26" rx="4"/><rect x="244" y="80" width="84" height="26" rx="4"/>
+          <rect x="148" y="180" width="60" height="26" rx="4"/><rect x="390" y="130" width="96" height="26" rx="4"/>
+        </g>
+        <g fill="#5cc98a">
+          <rect x="212" y="30" width="74" height="26" rx="4"/><rect x="212" y="180" width="70" height="26" rx="4"/>
+        </g>
+        <g stroke="#5cc98a" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+          <path d="M228 140 C 228 100, 240 80, 246 60"/><path d="M310 158 C 300 178, 268 180, 260 180"/>
+        </g>
+        <defs><marker id="arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5cc98a"/></marker></defs>
+        <line x1="186" y1="20" x2="186" y2="226" stroke="#eef2f8" stroke-width="1.2"/>
+        <text x="186" y="242" text-anchor="middle" font-size="11" fill="#eef2f8" font-family="system-ui, sans-serif">now: re-plan</text>
+      </svg>
+      <figcaption class="cap">
+        <span class="key"><i style="background:#3b4d72"></i>done</span>
+        <span class="key"><i style="border:1px dashed #7ea2ff"></i>old plan</span>
+        <span class="key"><i style="background:#5cc98a"></i>moved by the re-plan</span>
+        <span class="key"><i style="background:#2f5fd0"></i>planned</span>
+        <span style="margin-left:auto">Illustration</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="stats" aria-label="Results at a glance">
+  <div class="wrap">
+    <div class="row">
+      <div class="stat"><div class="v">44%</div><div class="k">fewer late hours in busy weeks with a machine breakdown</div><div class="src">15-machine practice fabrication shop, simulation</div></div>
+      <div class="stat"><div class="v">19 of 20</div><div class="k">breakdown scenarios better than today's planning</div><div class="src">12-machine practice machine shop, simulation</div></div>
+      <div class="stat"><div class="v">738 / 0</div><div class="k">schedules checked / rule violations found</div><div class="src">independent checker, two latest studies</div></div>
+      <div class="stat"><div class="v">&lt; ⅓ s</div><div class="k">to play out a full plan for a 3,000-machine plant</div><div class="src">large-plant engine, simulation</div></div>
     </div>
   </div>
-</nav>
+</section>
 
-<main>
-  <section class="hero">
-    <div class="wrapper hero-content">
-      <div class="hero-left">
-        <div class="hero-badge">Scheduling for real operations</div>
-        <h1>Intelligent Scheduling for Real-World Operations</h1>
-        <p>
-          MARL0 helps organizations turn complex, fast-changing plans into clear and reliable schedules.
-          Instead of constantly rebuilding timelines by hand, planners can rely on a schedule that adapts as
-          conditions change.
-        </p>
-        <div class="hero-actions">
-          <a href="contact.html" class="btn-primary">Request a Demo</a>
-          <a href="product.html" class="btn-secondary">Learn More</a>
-        </div>
+<section id="demo">
+  <div class="wrap">
+    <div class="eyebrow">See it work</div>
+    <h2>Watch MARL0 schedule a shop as orders arrive and a machine fails</h2>
+    <p class="lead">A real model run on a simulated 6-machine rail-parts shop: the trained model makes every decision, and every number on screen is measured. Captions only, no sound.</p>
+    <div class="video">
+      <video controls preload="none" playsinline poster="media/marl0_demo_poster.jpg">
+        <source src="media/marl0_demo.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="media/marl0_demo.mp4">Download it (MP4, 7 MB)</a>.
+      </video>
+    </div>
+    <p class="muted" style="font-size:14px;margin-top:10px">Simulation, not customer operations. Re-plan times shown are measured on a laptop CPU; video time is compressed.</p>
+  </div>
+</section>
+
+<section id="product">
+  <div class="wrap">
+    <div class="eyebrow">What MARL0 does</div>
+    <h2>A plan that keeps up with the floor</h2>
+    <p class="lead">MARL0 learns how your shop works, re-plans whenever something changes, and checks every plan before anyone sees it.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
+        <h3>It re-plans at every change</h3>
+        <p>When a new order arrives or a machine goes down, MARL0 builds 32 complete candidate schedules and keeps the best one. A re-plan takes about 15 to 30 seconds on a single processor core.</p>
       </div>
-      <div class="hero-right">
-        Abstract view of your operations orbiting around a living schedule, where each task finds the right place and time.
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7"/></svg></div>
+        <h3>It learns your shop</h3>
+        <p>MARL0 starts from a scheduling model trained on over 70,000 scheduling decisions in about a thousand simulated shops. It then tunes that model to your machines, routings, calendar and priorities in about an hour.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+        <h3>It checks every schedule independently</h3>
+        <p>A separate checker confirms that each plan respects machine eligibility, step order, shifts, holidays, maintenance and breakdowns before anyone sees it.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></div>
+        <h3>You choose the goal</h3>
+        <p>On-time delivery or maximum throughput: MARL0 is trained for the goal your shop cares about.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Built to keep your data close</h3>
+        <p>The scheduling engine and apps are designed to run on your own infrastructure, and the apps load no outside scripts.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 14h8M8 17h5"/></svg></div>
+        <h3>It starts from your documents</h3>
+        <p>We build the model of your shop from what you already have. Every value links back to the document it came from, and your team approves it before it goes live.</p>
       </div>
     </div>
-  </section>
 
-  <section id="challenge">
-    <div class="wrapper">
-      <div class="section-header">
-        <h2>The challenge</h2>
-        <p class="section-subtitle">
-          Modern operations rarely follow a simple, linear plan. Work passes through many stages, depends on
-          limited equipment and skilled teams, and is constantly affected by shifting priorities.
-        </p>
+    <div class="roles">
+      <div class="role"><b>Managers</b><span>see performance against how the shop plans today, and can try "what if we added a machine?" questions.</span></div>
+      <div class="role"><b>Planners</b><span>see today's plan, the orders at risk, and what changes when something happens.</span></div>
+      <div class="role"><b>The shop floor</b><span>gets a tablet view of today's jobs, where operators report started, done or a problem.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>A network that reads the whole shop, and re-plans with what is known</h2>
+    <div class="steps how">
+      <div class="card"><h3>It reads the whole shop</h3><p>A graph neural network sees every order, every step and every machine at once, so it picks the faster machine, not just the free one.</p></div>
+      <div class="card"><h3>It learned, then improved itself</h3><p>It first learned from a standard scheduling rule, then improved with reinforcement learning on over 70,000 simulated scheduling decisions.</p></div>
+      <div class="card"><h3>It re-plans with what is known</h3><p>At each new order or breakdown it builds 32 complete schedules from what the shop knows at that moment, never from future events, and keeps the best one.</p></div>
+      <div class="card"><h3>It is tuned and checked</h3><p>A tune-up on your own shop, then an independent checker on every schedule before anyone sees it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="eyebrow">Results so far</div>
+    <h2>Measured the way a careful buyer would want</h2>
+    <div class="split">
+      <div>
+        <ul class="checks">
+          <li>We write down the comparison, the scenarios and the success rule before running anything.</li>
+          <li>We compare against a model of how shops typically plan today: a due-date plan rebuilt when orders arrive, then followed on the floor.</li>
+          <li>Every scenario is played out the same way for every method: the same orders, the same breakdowns, at the same times.</li>
+          <li>We publish the losses alongside the wins.</li>
+        </ul>
+        <div class="note">So far these tests have run in <b>two simulated practice shops that we designed</b>: a 12-machine rail-components machine shop and a 15-machine fabrication shop. They are realistic, but they are not customer results.</div>
       </div>
-      <div class="grid grid-2">
-        <div class="card">
-          <h3>Why it feels chaotic</h3>
-          <p>
-            Traditional tools can create a schedule, but they have a hard time keeping it valid once something changes.
-            Planners end up juggling spreadsheets, whiteboards, and ad-hoc updates.
-          </p>
-          <ul>
-            <li>Frequent fire-drills to fix broken schedules</li>
-            <li>Idle equipment and teams waiting for the next task</li>
-            <li>Late work and missed internal deadlines</li>
-            <li>Constant rework as priorities shift</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>What’s at stake</h3>
-          <p>
-            When schedules do not match reality, it becomes harder to manage throughput, cost, and delivery
-            performance. Teams feel the pressure and lose time that could be spent improving the system.
-          </p>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Practice shop</th><th>Situation</th><th>Result vs today's planning</th></tr></thead>
+          <tbody>
+            <tr><td>Fabrication shop<span class="sub">15 machines, about 36 orders</span></td><td>Busy weeks</td><td><span class="gain">37% fewer late hours</span><span class="sub">about 69 fewer per scenario</span></td></tr>
+            <tr><td>Fabrication shop</td><td>Busy weeks with a machine breakdown</td><td><span class="gain">44% fewer late hours</span><span class="sub">about 103 fewer per scenario; better in 14 of 20 scenarios</span></td></tr>
+            <tr><td>Machine shop<span class="sub">12 machines</span></td><td>Busy weeks</td><td><span class="gain">2.2% better</span><span class="sub">on the shop's cost measure (makespan plus weighted lateness)</span></td></tr>
+            <tr><td>Machine shop</td><td>Busy weeks with a breakdown</td><td><span class="gain">3.7% better</span><span class="sub">in 19 of 20 scenarios</span></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-  </section>
 
-  <section id="difference">
-    <div class="wrapper">
-      <div class="section-header">
-        <h2>The MARL0 difference</h2>
-        <p class="section-subtitle">
-          MARL0 acts as a live scheduling layer for your operations. It helps planners maintain a clear, feasible
-          plan even when the environment is complex and constantly changing.
-        </p>
-      </div>
-      <div class="grid grid-3">
-        <div class="card">
-          <h3>Real-time adaptability</h3>
-          <p>
-            Keep schedules valid as disruptions occur, instead of starting over every time something changes.
-          </p>
-        </div>
-        <div class="card">
-          <h3>Operational clarity</h3>
-          <p>
-            Give teams a shared view of what comes next so they can act with confidence.
-          </p>
-        </div>
-        <div class="card">
-          <h3>Better use of resources</h3>
-          <p>
-            Coordinate limited equipment and skilled teams in a way that supports flow across stages.
-          </p>
-        </div>
-      </div>
+    <div class="facts">
+      <div class="card"><span class="tag">Checked</span><h3>More than 700 schedules, 0 violations</h3><p>In our two most recent studies, every one of the 738 schedules produced passed the independent checker.</p></div>
+      <div class="card"><span class="tag">Why it works</span><h3>Learning plus re-planning</h3><p>Learning a specific shop and re-planning at every event together produce the large gains in the fabrication shop. Either one alone gave much less.</p></div>
+      <div class="card"><span class="tag">Where it helps</span><h3>Busy weeks when something goes wrong</h3><p>On a calm week with nothing going wrong, the usual due-date planning is already about as good, and MARL0 says so.</p></div>
     </div>
-  </section>
 
-  <section id="cta">
-    <div class="wrapper">
-      <div class="section-header" style="text-align:center;">
-        <h2>Turn complexity into confident decision-making</h2>
-        <p class="section-subtitle" style="margin: 0 auto;">
-          If your operation depends on schedules that need to keep up with reality, MARL0 can help bring structure,
-          visibility, and resilience to your planning process.
-        </p>
-      </div>
-      <div style="text-align:center; margin-top: 1.5rem;">
-        <a href="contact.html" class="btn-primary">Request a Demo</a>
-      </div>
+    <h3 class="sub-h">Earlier study: a 6-machine simulated shop, against standard rules</h3>
+    <p class="muted" style="max-width:820px">A smaller simulated rail-parts shop: 6 machines with different speeds, 20 orders arriving over the week, planned maintenance. Each result is the average over 20 scenarios × 3 independently trained models, compared with standard dispatching rules rather than with a model of today's planning.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Situation</th><th>Goal</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Orders arriving over the week, planned maintenance</td><td>On-time delivery</td><td><span class="gain">15% fewer late hours, 13% fewer late orders</span><span class="sub">than earliest-due-date dispatching</span></td></tr>
+          <tr><td>A critical machine down for 48 hours</td><td>On-time delivery</td><td><span class="gain">19% fewer late hours</span><span class="sub">than earliest-due-date dispatching; MARL0 ahead in 49 of 60 runs</span></td></tr>
+          <tr><td>Orders arriving faster than the shop can clear them</td><td>Throughput</td><td><span class="gain">+14.6% throughput</span><span class="sub">same work finished 23 hours sooner (182 h → 159 h) than the best of 5 standard rules; better in 60 of 60 runs</span></td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+    <ul class="small-notes muted">
+      <li>Throughput and on-time results come from different models, each trained for its goal; they are not claimed together.</li>
+      <li>The breakdown result is for a <b>critical</b> machine, one that most orders need. When an ordinary machine broke down, MARL0's lead did not grow.</li>
+      <li>Re-planning is what makes the difference: in the same breakdown, the network without re-planning did about as well as the standard rule.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="large-plants">
+  <div class="wrap big">
+    <div>
+      <div class="eyebrow">Built for large plants too</div>
+      <h2>From one shop to thousands of machines</h2>
+      <p class="lead">A companion engine handles plants far beyond the size of a single shop. It plays out a full plan fast enough to re-plan on every event, and it learns a per-plant priority rule in minutes.</p>
+    </div>
+    <div class="bignum">
+      <div class="n">&lt; ⅓ second</div>
+      <div class="l">to play out a full plan for a <b>3,000-machine plant with 9,000 orders</b></div>
+      <hr>
+      <div class="muted" style="font-size:14px">In simulation. Per-plant priority rule learned in minutes.</div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="eyebrow">Getting started</div>
+    <h2>See the benefit on your own history before you commit</h2>
+    <div class="steps">
+      <div class="card"><h3>Share what you already have</h3><p>Order lists, routings and standard times, machine lists, shift calendars and downtime logs, in whatever form they exist today.</p></div>
+      <div class="card"><h3>We build a digital model of your shop</h3><p>Every value links back to the document it came from, and nothing goes live until your team has reviewed and approved the model.</p></div>
+      <div class="card"><h3>We measure the benefit on your history</h3><p>MARL0 and your current way of planning run side by side on the same weeks, with the same disruptions. You see the result, win or lose.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pilot" class="pilot">
+  <div class="wrap box">
+    <div>
+      <h2>We are looking for pilot partners</h2>
+      <p>Job shops and fabrication shops that are busy, juggle due dates, and lose time to breakdowns and rush orders.</p>
+    </div>
+    <!-- TODO: contact address not provided yet. Replace href="#pilot" with mailto:<address> or a booking link. -->
+    <a class="btn primary" href="#pilot" id="contact">Contact us about a pilot</a>
+  </div>
+</section>
+
 </main>
 
 <footer>
-  <div class="footer-inner">
-    <div class="footer-logo">
-      <img src="assets/marlo-logo.png" alt="MARLO logo small" />
-      <span>MARL0</span>
-    </div>
-    <div>© <span id="year"></span> MARL0. All rights reserved.</div>
+  <div class="wrap">
+    <p class="fine">All results above come from simulation studies on practice shops that we designed, not from customer operations. Results in your shop will depend on your mix of work, how busy you are and how you plan today. Measuring that on your own data is the first step of every pilot.</p>
+    <div class="bottom"><span>© 2026 MARL0 Technologies</span><a href="#top">Back to top</a></div>
   </div>
 </footer>
-
-<script>
-  document.getElementById("year").textContent = new Date().getFullYear();
-</script>
 
 </body>
 </html>
